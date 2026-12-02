@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "potion.small",
+      "name": "Small Potion",
+      "stack": 20
+    },
+    {
+      "id": "potion.large",
+      "name": "Large Potion",
+      "stack": 5
+    },
+    {
+      "id": "ore.iron",
+      "name": "Iron Ore",
+      "stack": 99
+    }
+  ]
+}
