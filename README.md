@@ -42,16 +42,20 @@
 
 ## 快捷键
 
-全部可在应用内改键（`Ctrl+K` 打开对话框），冲突会被拦下。快速打开（`Shift+Alt+O`）按“名字优先”排序：你打出整个文件名，那个文件就在第一行；只在目录名里雾散命中的文件往后排。`Foo.cs:12` 这种带行号的输入也认。
+全部可在应用内改键（`Ctrl+K` 打开对话框），冲突会被拦下。
+
+编辑器里**右键**就能看到主要是哪几个动作（跳定义 / 查找引用 / 文件内查找 / 跳符号），每个旁边标着当前快捷键——快捷键改过之后菜单里的字也跟着变。
+
+快速打开（`Shift+Alt+O`）按“名字优先”排序：你打出整个文件名，那个文件就在第一行；只在目录名里雾散命中的文件往后排。`Foo.cs:12` 这种带行号的输入也认。
 
 | 动作 | 默认 |
 | --- | --- |
 | 快速打开文件 | `Shift+Alt+O` |
 | 全项目查找 | `Ctrl+Shift+F` |
 | 转到符号 | `Ctrl+T` |
-| 转到定义 | `F12` / `Ctrl+点击` |
-| 查找引用 | `Shift+F12` |
-| 当前文件内查找 | `Ctrl+F` |
+| 转到定义 | `F12` / `Ctrl+点击` / 右键菜单 |
+| 查找引用 | `Shift+F12` / 右键菜单 |
+| 当前文件内查找 | `Ctrl+F` / 右键菜单 |
 | 后退 / 前进 | `Alt+←` / `Alt+→`（也支持鼠标侧键） |
 | 显示/隐藏侧栏 | `Ctrl+B` |
 | 关闭标签 / 下个 / 上个 | `Ctrl+W` / `Ctrl+Tab` / `Ctrl+Shift+Tab` |
@@ -106,7 +110,7 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9222"
 ```
 
 ```powershell
-node tools/smoke.mjs                       # 31 项端到端冒烟
+node tools/smoke.mjs                       # 32 项端到端冒烟
 node tools/shots.mjs                       # 重拍 docs/ 里的截图
 node tools/cdp.mjs shot out.png            # 截图
 node tools/cdp.mjs eval "document.title"   # 求值
@@ -131,10 +135,12 @@ python tools/make_icon.py     # 重写 src-tauri/icons/ 全套 + public/favicon.
 
 | | |
 | --- | --- |
-| ![编辑器与大纲](docs/02-editor-outline.png) | ![查找引用](docs/03-references.png) |
-| 编辑器 + 底部大纲，点击即跳行 | 引用按文件分组，显示命中行摘要 |
-| ![全项目查找](docs/04-project-search.png) | ![Unity API 文档](docs/05-unity-api.png) |
-| 全项目查找，支持大小写 / 全词 / 正则 / 文件过滤 | `F12` 到引擎类时的只读 API 页 |
+| ![编辑器与大纲](docs/02-editor-outline.png) | ![右键菜单](docs/03-references.png) |
+| 编辑器 + 底部大纲，点击即跳行 | 右键菜单：跳定义 / 查找引用 / 文件内查找 / 跳符号 |
+| ![查找引用](docs/03b-references-panel.png) | ![全项目查找](docs/04-project-search.png) |
+| 查找引用按文件分组，显示命中的行 | 全项目查找，支持大小写 / 全词 / 正则 / 文件过滤 |
+| ![Unity API 文档](docs/05-unity-api.png) | |
+| `F12` 到引擎类时的只读 API 页 | |
 
 ## 已知取舍
 

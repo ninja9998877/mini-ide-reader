@@ -121,19 +121,44 @@ await sleep(300);
 await shot("02-editor-outline.png");
 
 // ---- 03 references ----------------------------------------------------------
-// Shift+F12 only works with the caret inside an identifier, so place it there
-// and wait for the references panel to actually replace the explorer.
+// Reach the panel the way a reader would: right-click the identifier and pick
+// it from the menu. That also documents the menu itself in the screenshot.
 await caretOn("CombatSystem.cs", "Health");
 await sleep(300);
-await key("F12", "F12", 123, 8); // Shift+F12 = find references
+const menuAt = await ev(`(() => {
+  const el = [...document.querySelectorAll('.cm-line')].find((l) => (l.innerText||'').includes('public AttackResult Strike'));
+  if (!el) return null;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const i = (node.nodeValue || '').indexOf('Health');
+    if (i < 0) continue;
+    const r = document.createRange();
+    r.setStart(node, i + 2); r.setEnd(node, i + 3);
+    const rect = r.getBoundingClientRect();
+    return { x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2) };
+  }
+  return null;
+})()`);
+if (menuAt) {
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: menuAt.x, y: menuAt.y, button: "right", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: menuAt.x, y: menuAt.y, button: "right", clickCount: 1 });
+  await sleep(400);
+  await shot("03-references.png");
+  await ev(`(() => {
+    const b = [...document.querySelectorAll('.ctx-item')].find((x) => (x.innerText||'').includes('查找引用'));
+    if (b) b.click();
+    return 1;
+  })()`);
+  await sleep(2200);
+}
 for (let i = 0; i < 30; i++) {
   const head = await ev(`(document.querySelector('.sidebar-head')?.innerText || '').split(String.fromCharCode(10))[0]`);
-  if (/引用/.test(head) && /\d+ 处/.test(head)) break;
+  if (/引用/.test(head)) break;
   await sleep(200);
 }
 console.log("refs header:", await ev(`(document.querySelector('.sidebar-head')?.innerText || '').split(String.fromCharCode(10)).join(' | ')`));
-await sleep(600);
-await shot("03-references.png");
+await shot("03b-references-panel.png");
 
 // ---- 04 project search ------------------------------------------------------
 await key("F", "KeyF", 70, 2 | 8); // Ctrl+Shift+F

@@ -39,6 +39,8 @@ type Props = {
   onGotoDefinition: (line: number, col: number) => void;
   onBridge: (bridge: EditorBridge | null) => void;
   onEscape: () => void;
+  /** Right-click: a menu is the only discoverable way to reach the actions. */
+  onContextMenu: (x: number, y: number) => void;
 };
 
 const jumpHighlight = Decoration.line({ class: "cm-jump-line" });
@@ -148,11 +150,20 @@ const highlight = HighlightStyle.define([
   { tag: t.tagName, color: "#4ec9b0" },
 ]);
 
-export function CodeEditor({ rel, text, target, onCursorMove, onGotoDefinition, onBridge, onEscape }: Props) {
+export function CodeEditor({
+  rel,
+  text,
+  target,
+  onCursorMove,
+  onGotoDefinition,
+  onBridge,
+  onEscape,
+  onContextMenu,
+}: Props) {
   const host = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const callbacks = useRef({ onCursorMove, onGotoDefinition, onEscape, onBridge });
-  callbacks.current = { onCursorMove, onGotoDefinition, onEscape, onBridge };
+  const callbacks = useRef({ onCursorMove, onGotoDefinition, onEscape, onBridge, onContextMenu });
+  callbacks.current = { onCursorMove, onGotoDefinition, onEscape, onBridge, onContextMenu };
 
   const language = useMemo(() => {
     if (rel.endsWith(".cs")) return StreamLanguage.define(csharp);
@@ -214,6 +225,17 @@ export function CodeEditor({ rel, text, target, onCursorMove, onGotoDefinition, 
             return false;
           }
           return false;
+        },
+        contextmenu(e, view) {
+          e.preventDefault();
+          // Land the caret on what was right-clicked, so the menu acts on that
+          // word rather than wherever the caret happened to be.
+          const pos = view.posAtCoords({ x: e.clientX, y: e.clientY });
+          if (pos != null) {
+            view.dispatch({ selection: { anchor: pos } });
+          }
+          callbacks.current.onContextMenu(e.clientX, e.clientY);
+          return true;
         },
       }),
     ];

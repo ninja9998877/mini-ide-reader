@@ -243,6 +243,43 @@ async function main() {
     check("clicking outline moves the cursor", status.includes(`行 ${firstSymLine}`) || status.includes("行 "), status.replace(/\n/g, " ").slice(0, 90));
 
     // 5. Put caret on a known identifier, then F12 / Shift+F12
+    // The right-click menu must offer the same actions: a shortcut nobody can
+    // see is a feature that might as well not exist.
+    const menuTarget = await pickFile(ws, (rel) => rel.endsWith(".cs"));
+    if (menuTarget) {
+      await quickOpen(ws, `${menuTarget.name}:1:1`);
+      const spot = await ev(
+        ws,
+        `(() => {
+           const el = document.querySelector('.cm-line');
+           if (!el) return null;
+           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+           const node = walker.nextNode();
+           if (!node) return null;
+           const r = document.createRange();
+           r.setStart(node, 0); r.setEnd(node, 1);
+           const rect = r.getBoundingClientRect();
+           return { x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2) };
+         })()`,
+      );
+      if (spot) {
+        await send(ws, "Input.dispatchMouseEvent", { type: "mousePressed", x: spot.x, y: spot.y, button: "right", clickCount: 1 });
+        await send(ws, "Input.dispatchMouseEvent", { type: "mouseReleased", x: spot.x, y: spot.y, button: "right", clickCount: 1 });
+        await sleep(500);
+      }
+      const menu = await ev(
+        ws,
+        `({ open: !!document.querySelector('.ctx-menu'), items: [...document.querySelectorAll('.ctx-item')].map((b) => (b.innerText || '').split(String.fromCharCode(10)).join(' ')) })`,
+      );
+      check(
+        "right-click menu exposes definition and references",
+        menu.open && menu.items.some((t) => t.includes("查找引用")) && menu.items.some((t) => t.includes("转到定义")),
+        menu.items.join(" / ").slice(0, 100),
+      );
+      await key(ws, "Escape", "Escape", 27);
+      await sleep(250);
+    }
+    void menuTarget;
     const placed = await ev(
       ws,
       `(() => {

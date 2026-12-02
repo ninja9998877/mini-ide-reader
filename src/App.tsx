@@ -23,6 +23,7 @@ import {
   type Binding,
 } from "./lib/keybindings";
 import { CodeEditor, type EditorBridge } from "./components/CodeEditor";
+import { ContextMenu } from "./components/ContextMenu";
 import { KeybindingsDialog } from "./components/KeybindingsDialog";
 import { Palette, type PaletteItem } from "./components/Palette";
 import { FileTree, type FlatNode } from "./components/FileTree";
@@ -157,6 +158,7 @@ export default function App() {
   const [refs, setRefs] = useState<RefState>({ word: "", result: null, busy: false, origin: null });
 
   const [cursor, setCursor] = useState({ line: 1, col: 1 });
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [palette, setPalette] = useState<"file" | "symbol" | "definition" | null>(null);
   const [defResult, setDefResult] = useState<DefinitionResult | null>(null);
   const [showKeys, setShowKeys] = useState(false);
@@ -1060,6 +1062,7 @@ export default function App() {
                       bridge.current = b;
                     }}
                     onEscape={() => undefined}
+                    onContextMenu={(x, y) => setContextMenu({ x, y })}
                   />
                 )}
               </div>
@@ -1164,6 +1167,36 @@ export default function App() {
             setPalette(null);
             if (cand) jumpTo(cand.symbol.file_rel, cand.symbol.line, 1);
           }}
+        />
+      )}
+
+      {contextMenu && active && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+          items={[
+            {
+              label: "转到定义",
+              hint: formatCombo(bindings.find((b) => b.action === "gotoDefinition")?.combo || "F12"),
+              onSelect: () => void gotoDefinition(cursor.line, cursor.col),
+            },
+            {
+              label: "查找引用",
+              hint: formatCombo(bindings.find((b) => b.action === "findReferences")?.combo || "Shift+F12"),
+              onSelect: () => void findReferences(cursor.line, cursor.col),
+            },
+            {
+              label: "在当前文件内查找",
+              hint: formatCombo(bindings.find((b) => b.action === "findInFile")?.combo || "Mod+F"),
+              onSelect: () => bridge.current?.openSearch(),
+            },
+            {
+              label: "转到符号…",
+              hint: formatCombo(bindings.find((b) => b.action === "gotoSymbol")?.combo || "Mod+T"),
+              onSelect: () => setPalette("symbol"),
+            },
+          ]}
         />
       )}
 
